@@ -54,6 +54,6 @@ ffprobe -version    # ffprobe version x.y
 
 - Owning skill: `/charly-selkies:ffmpeg`
 - Depends on it: `/charly-distros:cuda`, `/charly-tools:whisper`,
-  `/charly-hermes:hermes`, `/charly-immich:immich`
+  `/charly-hermes:hermes-layer`, `/charly-immich:immich`
 - [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI and image builder
 - [`opencharly/opencharly`](https://github.com/opencharly/opencharly) — the umbrella
