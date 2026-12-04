@@ -47,7 +47,7 @@ ffprobe -version    # ffprobe version x.y
 - `charly.yml` — the `ffmpeg:` candy entity (the per-distro package arm, the
   Fedora `fedora-multimedia` repo, the `check:` assertions) and the embedded
   `ffmpeg-skill:` skill entity.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — this user overview.
 
 ## Related
