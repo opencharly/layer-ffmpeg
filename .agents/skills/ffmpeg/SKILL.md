@@ -11,6 +11,7 @@ description: |-
 
 Before you compose the `ffmpeg` candy into a box, change its `charly.yml`, or debug an image
 whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `ffmpeg-free`.
+This skill is `/charly-selkies:ffmpeg`.
 
 ## Rules that never bend
 
@@ -74,8 +75,8 @@ whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `f
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `ffmpeg-package` fails with `installed=false` on Fedora | dnf resolved `ffmpeg` to Fedora's `ffmpeg-free`: the RPM Fusion repositories were not enabled for the install | Run `charly box generate <box>` and read the candy's step in `.build/<box>/Containerfile`; the `dnf install` line must carry `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"` |
-| `ffmpeg-encoders` fails: `expected to contain "libx264"` | The image holds an FFmpeg build without the encoder (`ffmpeg-free`, or a second FFmpeg install point) | Remove the other FFmpeg source and compose only this candy |
+| `ffmpeg-package` fails with `installed=false` on Fedora | No rpm named `ffmpeg` is installed. Usually Fedora's `ffmpeg-free` provides `/usr/bin/ffmpeg` instead, because the RPM Fusion repositories were not enabled for the install; the provider probe (procedure step 5) tells the two cases apart | Run `charly box generate <box>` and read the candy's step in `.build/<box>/Containerfile`; the `dnf install` line must carry `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"` |
+| `ffmpeg-encoders` fails: `expected to contain "libx264"` | The image holds an FFmpeg build without the encoder: `ffmpeg-free`, or a second FFmpeg install point — another candy, or the box's own `package:` field | Remove the other FFmpeg source and compose only this candy |
 | A Fedora build fails with `conflicting requests` naming `libavcodec-free` | Another candy installs `ffmpeg-free`; RPM Fusion's `ffmpeg-libs` declares `Conflicts:` on the `*-free` libraries | Drop `ffmpeg-free` from that candy and `require:` this one |
 | The RPM Fusion repo returns 404 for the Fedora release | RPM Fusion serves no tree for that `$releasever` | Measure `https://download1.rpmfusion.org/free/fedora/updates/<N>/x86_64/repodata/repomd.xml` and fix the base image or the candy's repo in its own PR |
 
