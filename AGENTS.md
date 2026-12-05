@@ -1,8 +1,8 @@
 # AGENTS.md — layer-ffmpeg
 
-Standalone candy repo for the `ffmpeg` layer — the negativo17 nonfree FFmpeg
-build (H.264/AAC) with `ffmpeg` and `ffprobe`. The candy lives in `charly.yml` at
-the repo root: the per-distro package arm, the Fedora `fedora-multimedia` repo,
+Standalone candy repo for the `ffmpeg` layer — the full FFmpeg build (libx264 and
+libx265 encoders) with `ffmpeg` and `ffprobe`. The candy lives in `charly.yml` at
+the repo root: the per-distro package arm, the Fedora RPM Fusion free repos,
 the `check:` assertions, and the embedded `skill:` entity projected into the
 marketplace corpus as `/charly-selkies:ffmpeg`.
 
@@ -14,7 +14,7 @@ Canonical files:
 
 ## Load these skills first (R0)
 
-- `/charly-selkies:ffmpeg` — the owning skill. The negativo17 repo, the nonfree
+- `/charly-selkies:ffmpeg` — the owning skill. The Fedora repo choice, the
   codec set, and the downstream consumers. Load before editing or troubleshooting
   the layer.
 - `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
@@ -28,10 +28,12 @@ Canonical files:
   per-repo candy gate** and ships only `.github/workflows/tag-on-merge.yml`.
 - The candy's `plan:` `check:` steps are the functional evidence: the
   `/usr/bin/ffmpeg` and `/usr/bin/ffprobe` binaries plus their version banners
-  (`ffmpeg version` / `ffprobe version`), and the package-installed check. They
-  must stay valid on the `arch`/`fedora` arms they run on.
-- This is the nonfree negativo17 build, deliberately distinct from RPM Fusion's
-  `ffmpeg-free`; the `fedora-multimedia` repo + `gpgkey` must stay correct.
+  (`ffmpeg version` / `ffprobe version`), the libx264/libx265 encoder check, and
+  the package-installed check. They must stay valid on the `arch`/`fedora` arms
+  they run on.
+- On Fedora the package comes from RPM Fusion free, deliberately not Fedora's own
+  `ffmpeg-free` (no libx264/libx265); the encoder and package checks fail when dnf
+  resolves `ffmpeg` to `ffmpeg-free`.
 
 ## Modify this repo
 
@@ -39,7 +41,7 @@ Canonical files:
   `charly.yml` together. The skill is the projected usage source, so a package,
   repo, or behaviour change not mirrored in the skill leaves the corpus stale.
 - Keep `ffmpeg` as the single authoritative install point: downstream candies
-  declare `require: ffmpeg` rather than adding the negativo17 repo themselves.
+  declare `require: ffmpeg` rather than adding a Fedora codec repo themselves.
 - New behaviour claims belong in the `plan:` as an observable `check:` step, and
   in the skill body.
 

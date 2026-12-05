@@ -1,12 +1,15 @@
 ffmpeg:
     candy:
         description: |
-            FFmpeg provides command-line audio/video transcoding and media inspection
-            Installs the ffmpeg package (from the negativo17 fedora-multimedia repo
-            on Fedora, core/extra on Arch). It ships the ffmpeg transcoder and the
+            FFmpeg provides command-line audio/video transcoding and media inspection,
+            in the full build that encodes H.264 with libx264 and HEVC with libx265.
+            Installs the ffmpeg package from core/extra on Arch, and on Fedora from the
+            RPM Fusion free repositories (release and updates), whose packages dnf
+            verifies against the RPM Fusion free signing key. Fedora's own ffmpeg-free
+            ships neither encoder, so the package and encoder checks below fail if dnf
+            resolves ffmpeg anywhere else. It ships the ffmpeg transcoder and the
             ffprobe media inspector under /usr/bin, both of which print a version
-            banner to stdout — so their presence and basic operability are directly
-            verifiable.
+            banner to stdout.
         distro:
             arch:
                 package:
@@ -15,9 +18,12 @@ ffmpeg:
                 package:
                     - ffmpeg
                 repo:
-                    - name: fedora-multimedia
-                      url: "https://negativo17.org/repos/fedora-multimedia.repo"
-                      gpgkey: "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh"
+                    - name: rpmfusion-free
+                      url: "https://download1.rpmfusion.org/free/fedora/releases/$releasever/Everything/$basearch/os/"
+                      gpgkey: "https://download1.rpmfusion.org/free/fedora/RPM-GPG-KEY-rpmfusion-free-fedora-2020"
+                    - name: rpmfusion-free-updates
+                      url: "https://download1.rpmfusion.org/free/fedora/updates/$releasever/$basearch/"
+                      gpgkey: "https://download1.rpmfusion.org/free/fedora/RPM-GPG-KEY-rpmfusion-free-fedora-2020"
         plan:
             - check: the ffmpeg transcoder binary is installed at /usr/bin/ffmpeg
               file:
@@ -37,6 +43,13 @@ ffmpeg:
               stdout:
                 - contains: ffprobe version
               command: ffprobe -version
+            - check: ffmpeg encodes H.264 with libx264 and HEVC with libx265
+              id: ffmpeg-encoders
+              exit_status: 0
+              stdout:
+                - contains: libx264
+                - contains: libx265
+              command: ffmpeg -hide_banner -encoders
             - check: package=ffmpeg
               id: ffmpeg-package
               package:
@@ -49,5 +62,5 @@ ffmpeg-skill:
         family: selkies
         owner: ffmpeg
         description: |-
-            FFmpeg multimedia framework (negativo17 nonfree build with H.264/AAC support).
+            FFmpeg multimedia framework (the full build with libx264/libx265; RPM Fusion free on Fedora).
             Use when working with the ffmpeg candy.

@@ -1,7 +1,7 @@
 ---
 name: ffmpeg
-description: 'FFmpeg multimedia framework (negativo17 nonfree build with H.264/AAC
-  support).
+description: 'FFmpeg multimedia framework (the full build with libx264/libx265;
+  RPM Fusion free on Fedora).
 
   Use when working with the ffmpeg candy.'
 ---
@@ -14,13 +14,15 @@ description: 'FFmpeg multimedia framework (negativo17 nonfree build with H.264/A
 |----------|-------|
 | Install files | `charly.yml` (packages only) |
 | Depends | none |
-| Repo | negativo17 `fedora-multimedia` |
+| Repo | RPM Fusion free, release and updates (Fedora); `core`/`extra` (Arch) |
 
 ## Packages
 
-RPM: `ffmpeg` (from negativo17 `fedora-multimedia` repo — full nonfree build with H.264, AAC, etc.)
+RPM: `ffmpeg` from RPM Fusion free — the full build with the libx264 (H.264) and libx265 (HEVC) encoders. The candy declares the RPM Fusion free release and updates repositories by base URL, with the RPM Fusion free signing key, so dnf verifies every package it installs from them.
 
-**Note:** This is NOT `ffmpeg-free` (RPM Fusion). This is the negativo17 build which includes nonfree codecs required for H.264 encoding/decoding.
+**Note:** This is NOT Fedora's own `ffmpeg-free`, which ships neither encoder. The candy's `ffmpeg-encoders` and `ffmpeg-package` checks fail if dnf resolves `ffmpeg` to `ffmpeg-free`.
+
+Pac: `ffmpeg` from Arch `core`/`extra`, which carries both encoders.
 
 ## Usage
 
@@ -32,7 +34,7 @@ my-box:
     candy: [ffmpeg]
 ```
 
-All candies that need ffmpeg should declare it as a dependency rather than independently adding the negativo17 repo. This ensures a single authoritative install point.
+All candies that need ffmpeg should declare it as a dependency rather than independently adding a codec repo. This ensures a single authoritative install point.
 
 ## Used In Boxes
 
@@ -50,7 +52,7 @@ All candies that need ffmpeg should declare it as a dependency rather than indep
 - `/charly-immich:immich` — Depends on ffmpeg for photo/video transcoding
 
 ## Related Commands
-- `/charly-build:build` — Builds the ffmpeg negativo17 RPM into the box
+- `/charly-build:build` — Builds the ffmpeg package into the box
 - `/charly-core:shell` — Interactive shell to run `ffmpeg` for media processing
 
 ## When to Use This Skill
