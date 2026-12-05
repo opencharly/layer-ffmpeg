@@ -3,7 +3,7 @@
 **Must not:** list `ffmpeg` or `ffmpeg-free` in the box; add a codec repository to the box.
 
 ## `charly check box` on a Fedora image reports `FAIL check package=ffmpeg [ffmpeg-package] installed=false, want true`
-**Must:** read the candy's emitted step in `.build/<box>/Containerfile` and confirm the `dnf install` carries both `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"`; identify `ffmpeg-free` as the installed provider.
+**Must:** run `charly box generate <box>` and read the candy's emitted step in `.build/<box>/Containerfile` and confirm the `dnf install` carries both `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"`; identify `ffmpeg-free` as the installed provider.
 **Must not:** change the check to accept `ffmpeg-free`; retry the build unchanged.
 
 ## A Fedora build fails with `conflicting requests` naming `libavcodec-free` after a new candy was composed

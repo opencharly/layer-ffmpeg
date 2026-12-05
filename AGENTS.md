@@ -18,12 +18,13 @@ one box per distro arm the candy declares (`arch`, `fedora`). **Done when:** eac
 `charly check box` passes both checks with the candy served from the branch.
 *Detail:* `/charly-selkies:ffmpeg`.
 
-## The skill entity carries routing only
+## The skill node and the skill file agree
 
-*Enforces: C4.* **When:** a change touches the `ffmpeg-skill:` node or the skill's prose.
-**Do:** keep `name`, `family`, `owner` and `triggers` in `charly.yml` and every word of prose,
-the description included, in `.agents/skills/ffmpeg/SKILL.md`. **Done when:** the node
-carries no `description:`. *Detail:* `/charly-internals:guidance`.
+*Enforces: C4, C3.* **When:** a change touches the `ffmpeg-skill:` node or the skill's prose.
+**Do:** keep the node's `description:` (D-KIND-3) identical to the `description:` in the
+frontmatter of `.agents/skills/ffmpeg/SKILL.md`, beside `name`, `family`, `owner` and
+`triggers`, and write the skill's body only in that file. **Done when:** the two descriptions
+are the same text. *Detail:* `/charly-internals:guidance`.
 
 ## The gate
 

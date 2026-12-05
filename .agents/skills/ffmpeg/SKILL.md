@@ -17,7 +17,9 @@ whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `f
 1. **A box that needs FFmpeg composes this candy.** It never adds a codec repository or lists
    `ffmpeg` / `ffmpeg-free` itself, so every image has one FFmpeg install point.
 2. **On Fedora the package is RPM Fusion free's `ffmpeg`, never Fedora's `ffmpeg-free`.**
-   `ffmpeg-free` ships neither libx264 nor libx265, the encoders this candy exists for.
+   `ffmpeg-free` ships neither libx264 nor libx265, the encoders this candy exists for. H.264
+   encoding means the libx264 encoder, and HEVC encoding means libx265; the `ffmpeg-encoders`
+   check proves both are present.
 3. **The repositories are declared by base URL with a `gpgkey`.** The fedora arm names the RPM
    Fusion free release and updates repositories and the RPM Fusion free signing key, so dnf
    verifies every package it installs from them.
@@ -26,7 +28,15 @@ whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `f
 
 ## The procedure
 
-1. Compose the candy in the box body:
+1. Read the newest release tag of the candy, or reuse the pin the box already carries:
+
+   ```sh
+   git ls-remote --tags --refs https://github.com/opencharly/layer-ffmpeg.git 'v*' | sort -V -k2 | tail -n1
+   ```
+
+2. Compose the candy in the box's inline `candy:` list. A box is a `candy:` node that carries
+   `base:`, and its `candy:` list names the candies it composes; the full field reference,
+   `require:` included, is `/charly-image:layer`:
 
    ```yaml
    my-box:
@@ -36,7 +46,7 @@ whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `f
          - '@github.com/opencharly/layer-ffmpeg:<tag>'
    ```
 
-2. Build the box and run the candy's checks:
+3. Build the box and run the candy's checks:
 
    ```sh
    charly box build my-box
@@ -44,15 +54,27 @@ whose `ffmpeg` lacks an encoder or whose Fedora build reports a conflict with `f
    ```
 
    It worked when `ffmpeg-encoders` and `ffmpeg-package` report `PASS`.
-3. On a Fedora box, confirm the provider in the image when a check fails: a check step running
-   `rpm -qf /usr/bin/ffmpeg` names `ffmpeg-<version>.fc<N>` for RPM Fusion's build and
-   `ffmpeg-free-<version>` for Fedora's.
+4. To see the emitted install step, generate the box: `charly box generate my-box` writes
+   `.build/my-box/Containerfile` under the project root.
+5. On a Fedora box whose check fails, probe the provider with a check step in a scratch box that
+   composes the same candies, then run `charly check box` on it — never a raw engine command:
+
+   ```yaml
+   plan:
+     - check: RPM Fusion's ffmpeg owns /usr/bin/ffmpeg and ffmpeg-free is absent
+       id: ffmpeg-provider
+       command: rpm -qf /usr/bin/ffmpeg && ! rpm -q ffmpeg-free
+       stdout:
+         - contains: "package ffmpeg-free is not installed"
+   ```
+
+   It passes on RPM Fusion's build and fails while `ffmpeg-free` is installed.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `ffmpeg-package` fails with `installed=false` on Fedora | dnf resolved `ffmpeg` to Fedora's `ffmpeg-free`: the RPM Fusion repositories were not enabled for the install | Read the candy's emitted step in `.build/<box>/Containerfile`; the `dnf install` line must carry `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"` |
+| `ffmpeg-package` fails with `installed=false` on Fedora | dnf resolved `ffmpeg` to Fedora's `ffmpeg-free`: the RPM Fusion repositories were not enabled for the install | Run `charly box generate <box>` and read the candy's step in `.build/<box>/Containerfile`; the `dnf install` line must carry `--enable-repo="rpmfusion-free"` and `--enable-repo="rpmfusion-free-updates"` |
 | `ffmpeg-encoders` fails: `expected to contain "libx264"` | The image holds an FFmpeg build without the encoder (`ffmpeg-free`, or a second FFmpeg install point) | Remove the other FFmpeg source and compose only this candy |
 | A Fedora build fails with `conflicting requests` naming `libavcodec-free` | Another candy installs `ffmpeg-free`; RPM Fusion's `ffmpeg-libs` declares `Conflicts:` on the `*-free` libraries | Drop `ffmpeg-free` from that candy and `require:` this one |
 | The RPM Fusion repo returns 404 for the Fedora release | RPM Fusion serves no tree for that `$releasever` | Measure `https://download1.rpmfusion.org/free/fedora/updates/<N>/x86_64/repodata/repomd.xml` and fix the base image or the candy's repo in its own PR |

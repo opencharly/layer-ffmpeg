@@ -61,7 +61,10 @@ ffmpeg-skill:
         name: ffmpeg
         family: selkies
         owner: ffmpeg
-        # The prose, the description included, lives in .agents/skills/ffmpeg/SKILL.md; this
-        # node carries routing only.
+        # The description equals the SKILL.md frontmatter (every node carries one, D-KIND-3);
+        # the skill's body lives in .agents/skills/ffmpeg/SKILL.md.
+        description: |-
+            Composing, building or troubleshooting the ffmpeg candy: FFmpeg with the libx264 and libx265
+            encoders in an image, or an ffmpeg-free conflict on Fedora.
         triggers:
             - "the `ffmpeg` candy / FFmpeg with libx264 or libx265 in an image / an `ffmpeg-free` conflict on Fedora"
