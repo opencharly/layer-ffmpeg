@@ -1,57 +1,39 @@
-# AGENTS.md — layer-ffmpeg
+# layer-ffmpeg — agent rules
 
-Standalone candy repo for the `ffmpeg` layer — the full FFmpeg build (libx264 and
-libx265 encoders) with `ffmpeg` and `ffprobe`. The candy lives in `charly.yml` at
-the repo root: the per-distro package arm, the Fedora RPM Fusion free repos,
-the `check:` assertions, and the embedded `skill:` entity projected into the
-marketplace corpus as `/charly-selkies:ffmpeg`.
+> The org rulebook is the umbrella `AGENTS.md` (opencharly/opencharly). It governs this repo.
+> This file adds the rules only this repo has; read the org rulebook first.
 
-Canonical files:
+## C0 for this repo
 
-- `charly.yml` — the `ffmpeg:` candy entity and the `ffmpeg-skill:` skill entity.
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-- `README.md` — user overview only; never agent guidance.
+- `/charly-selkies:ffmpeg` — before composing, changing or debugging the `ffmpeg` candy.
+- `/charly-image:layer` — before editing any field or plan step of `charly.yml`.
+- `/charly-check:check` — before changing a `check:` step or running the candy's checks.
 
-## Load these skills first (R0)
+## One FFmpeg install point, proven on every distro arm
 
-- `/charly-selkies:ffmpeg` — the owning skill. The Fedora repo choice, the
-  codec set, and the downstream consumers. Load before editing or troubleshooting
-  the layer.
-- `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
-  `plan:` step verbs incl. `check:`, per-distro `distro:` arms, package/repo
-  blocks). Load before editing any entity field or plan step.
+*Enforces: C4, C8.* **When:** a change touches the candy's packages, repositories or checks.
+**Do:** keep `ffmpeg` the single place an image gets FFmpeg — on Fedora RPM Fusion free's
+`ffmpeg`, never `ffmpeg-free` — and prove the `ffmpeg-encoders` and `ffmpeg-package` checks on
+one box per distro arm the candy declares (`arch`, `fedora`). **Done when:** each arm's
+`charly check box` passes both checks with the candy served from the branch.
+*Detail:* `/charly-selkies:ffmpeg`.
 
-## Build / validate / test
+## The skill entity carries routing only
 
-- The merge gate is the **org-wide** `charly/pr-validator` (required check
-  `validate / validate`, defined in `opencharly/.github`); this repo has **no
-  per-repo candy gate** and ships only `.github/workflows/tag-on-merge.yml`.
-- The candy's `plan:` `check:` steps are the functional evidence: the
-  `/usr/bin/ffmpeg` and `/usr/bin/ffprobe` binaries plus their version banners
-  (`ffmpeg version` / `ffprobe version`), the libx264/libx265 encoder check, and
-  the package-installed check. They must stay valid on the `arch`/`fedora` arms
-  they run on.
-- On Fedora the package comes from RPM Fusion free, deliberately not Fedora's own
-  `ffmpeg-free` (no libx264/libx265); the encoder and package checks fail when dnf
-  resolves `ffmpeg` to `ffmpeg-free`.
+*Enforces: C4.* **When:** a change touches the `ffmpeg-skill:` node or the skill's prose.
+**Do:** keep `name`, `family`, `owner` and `triggers` in `charly.yml` and every word of prose,
+the description included, in `.agents/skills/ffmpeg/SKILL.md`. **Done when:** the node
+carries no `description:`. *Detail:* `/charly-internals:guidance`.
 
-## Modify this repo
+## The gate
 
-- Edit the `ffmpeg:` candy entity AND the `ffmpeg-skill:` skill entity in
-  `charly.yml` together. The skill is the projected usage source, so a package,
-  repo, or behaviour change not mirrored in the skill leaves the corpus stale.
-- Keep `ffmpeg` as the single authoritative install point: downstream candies
-  declare `require: ffmpeg` rather than adding a Fedora codec repo themselves.
-- New behaviour claims belong in the `plan:` as an observable `check:` step, and
-  in the skill body.
+| Change class | Command |
+|---|---|
+| candy (`charly.yml`) | `charly check box <box>` on a box per distro arm composing the candy (`CHARLY_REPO_OVERRIDE=github.com/opencharly/layer-ffmpeg=<worktree>`), then `charly check run` on a bed whose image stacks it |
+| guidance (`*.md`) | `node scripts/check-guidance.mjs --root <worktree> --umbrella <umbrella>` reports OK |
 
-## Landing
+## Where things are documented
 
-- PR-only. Every change lands through a pull request; the org-required
-  `charly/pr-validator` validates the diff and body and arms native auto-merge
-  on PASS. Direct pushes to `main` are blocked.
-- History is `git log`: one squash commit per PR, whose message is the PR title and
-  body, at its CalVer tag.
-- The authoritative rulebook is the umbrella `AGENTS.md` in
-  `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
-  restate its rules here.
+- `charly.yml` — the `ffmpeg:` candy and the `ffmpeg-skill:` routing node.
+- `.agents/skills/ffmpeg/SKILL.md` — the skill; `cold-read.md` beside it holds its cold-reader tasks.
+- `README.md` — what the candy provides and how to compose it.

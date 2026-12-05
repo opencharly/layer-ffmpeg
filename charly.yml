@@ -61,6 +61,7 @@ ffmpeg-skill:
         name: ffmpeg
         family: selkies
         owner: ffmpeg
-        description: |-
-            FFmpeg multimedia framework (the full build with libx264/libx265; RPM Fusion free on Fedora).
-            Use when working with the ffmpeg candy.
+        # The prose, the description included, lives in .agents/skills/ffmpeg/SKILL.md; this
+        # node carries routing only.
+        triggers:
+            - "the `ffmpeg` candy / FFmpeg with libx264 or libx265 in an image / an `ffmpeg-free` conflict on Fedora"
