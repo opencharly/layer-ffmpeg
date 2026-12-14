@@ -20,7 +20,7 @@ Full reference: https://opencharly.ai/recipes/selkies/ffmpeg/
 
 ## OpenCharly
 
-**The Agentic DevOps Factory for you and your hive.**
+**The hive coding tool for you and your agents.**
 
 - Documentation: https://opencharly.ai
 - Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
