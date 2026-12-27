@@ -31,7 +31,7 @@ are the same text. *Detail:* `/charly-internals:guidance`.
 | Change class | Command |
 |---|---|
 | candy (`charly.yml`) | `charly check box <box>` on a box per distro arm composing the candy (`CHARLY_REPO_OVERRIDE=github.com/opencharly/layer-ffmpeg=<worktree>`), then `charly check run` on a bed whose image stacks it |
-| guidance (`*.md`) | `node scripts/check-guidance.mjs --root <worktree> --umbrella <umbrella>` reports OK |
+| guidance (`*.md`) | the documentation row of the gate matrix in `/charly-internals:git-workflow`: a cold read of the changed page, and a sweep of every claim the change retires |
 
 ## Where things are documented
 
